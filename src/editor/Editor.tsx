@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EditorState, LexicalEditor } from 'lexical';
-import { $convertFromMarkdownString, $convertToMarkdownString, TRANSFORMERS } from '@lexical/markdown';
+import { $convertToMarkdownString } from '@lexical/markdown';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
@@ -10,14 +10,14 @@ import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin';
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin';
 import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin';
 import { ListPlugin } from '@lexical/react/LexicalListPlugin';
-import { MarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin';
+import { DEFAULT_TRANSFORMERS, MarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin';
 import type { ContentFormat, EditorContent, EditorMode, EditorProps } from './types';
 import { editorNodes } from './nodes';
-import { $loadHtml, $loadMarkdown, $serializeAll, resolveContent } from './serialization';
+import { $loadContent, $serializeAll, resolveContent } from './serialization';
 import { ToolbarPlugin } from './ToolbarPlugin';
 import './editor.css';
 
-/** Loads initial content (HTML or Markdown) into the editor once, on mount. */
+/** Loads initial content (HTML, Markdown, or mixed) into the editor once, on mount. */
 function InitialContentLoader({
   content,
   fallbackFormat,
@@ -29,11 +29,10 @@ function InitialContentLoader({
 
   useEffect(() => {
     if (content == null) return;
-    const { format, value } = resolveContent(content, fallbackFormat);
+    const { value } = resolveContent(content, fallbackFormat);
     if (value.trim() === '') return;
     editor.update(() => {
-      if (format === 'markdown') $loadMarkdown(value);
-      else $loadHtml(value, editor);
+      $loadContent(value, editor);
     });
     // Content is loaded once, on mount, by design.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,7 +70,7 @@ function EditorInner({
   // If we open directly in Markdown mode, seed the source from the loaded document.
   useEffect(() => {
     if (defaultMode === 'markdown') {
-      editor.update(() => setMdSource($convertToMarkdownString(TRANSFORMERS)));
+      editor.update(() => setMdSource($convertToMarkdownString(DEFAULT_TRANSFORMERS)));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor]);
@@ -89,12 +88,12 @@ function EditorInner({
   );
 
   const switchToMarkdown = () => {
-    editor.update(() => setMdSource($convertToMarkdownString(TRANSFORMERS)));
+    editor.update(() => setMdSource($convertToMarkdownString(DEFAULT_TRANSFORMERS)));
     setMode('markdown');
   };
 
   const switchToRich = () => {
-    editor.update(() => $convertFromMarkdownString(mdSource, TRANSFORMERS));
+    editor.update(() => $loadContent(mdSource, editor));
     setMode('rich');
   };
 
@@ -104,7 +103,7 @@ function EditorInner({
     setMdSource(value);
     if (syncTimer.current) clearTimeout(syncTimer.current);
     syncTimer.current = setTimeout(() => {
-      editor.update(() => $convertFromMarkdownString(value, TRANSFORMERS));
+      editor.update(() => $loadContent(value, editor));
     }, debounceMs);
   };
 

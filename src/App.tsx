@@ -1,36 +1,34 @@
 import { useState } from 'react';
-import { Editor, type ContentFormat, type EditorChangePayload, type EditorContent } from './editor';
-import { demoHtml, demoMarkdown } from './demoContent';
+import { Editor, type EditorChangePayload, type EditorContent } from './editor';
+import { demoHtml, demoMarkdown, demoMixed } from './demoContent';
 
 type OutputView = 'preview' | 'html' | 'markdown' | 'text';
-type SourcePreset = 'markdown' | 'html' | 'custom';
+type SourcePreset = 'mixed' | 'markdown' | 'html' | 'custom';
 
 export default function App() {
-  const [preset, setPreset] = useState<SourcePreset>('markdown');
+  const [preset, setPreset] = useState<SourcePreset>('mixed');
   const [editorKey, setEditorKey] = useState(0);
-  const [initialContent, setInitialContent] = useState<EditorContent>({
-    format: 'markdown',
-    value: demoMarkdown,
-  });
+  const [initialContent, setInitialContent] = useState<EditorContent>(demoMixed);
   const [editable, setEditable] = useState(true);
-  const [customFormat, setCustomFormat] = useState<ContentFormat>('html');
-  const [customInput, setCustomInput] = useState(demoHtml);
+  const [customInput, setCustomInput] = useState('###header <h1>another header</h1>\n\nMix **Markdown** and <u>HTML</u> freely.');
   const [payload, setPayload] = useState<EditorChangePayload | null>(null);
   const [view, setView] = useState<OutputView>('preview');
 
-  const loadPreset = (next: 'markdown' | 'html') => {
+  const loadPreset = (next: 'mixed' | 'markdown' | 'html') => {
     setPreset(next);
-    setInitialContent(
-      next === 'markdown'
-        ? { format: 'markdown', value: demoMarkdown }
-        : { format: 'html', value: demoHtml },
-    );
+    if (next === 'mixed') {
+      setInitialContent(demoMixed);
+    } else if (next === 'markdown') {
+      setInitialContent({ format: 'markdown', value: demoMarkdown });
+    } else {
+      setInitialContent({ format: 'html', value: demoHtml });
+    }
     setEditorKey((k) => k + 1);
   };
 
   const loadCustom = () => {
     setPreset('custom');
-    setInitialContent({ format: customFormat, value: customInput });
+    setInitialContent(customInput);
     setEditorKey((k) => k + 1);
   };
 
@@ -39,44 +37,35 @@ export default function App() {
       <header style={{ marginBottom: 20 }}>
         <h1 style={{ margin: '0 0 6px', fontSize: 26 }}>Lexical Editor — Markdown &amp; HTML Preview</h1>
         <p style={{ margin: 0, color: '#52525b' }}>
-          Load HTML or Markdown, edit visually or in Markdown source mode, and preview rendered HTML alongside serialized outputs.
+          Accommodates Markdown, HTML, or mixed content in a single document. Edit visually or in source mode and preview live outputs.
         </p>
       </header>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 14 }}>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#52525b', marginRight: 4 }}>Load sample:</span>
-        <button
-          type="button"
-          onClick={() => loadPreset('markdown')}
-          style={{
-            padding: '6px 12px',
-            borderRadius: 6,
-            border: '1px solid #d4d4d8',
-            background: preset === 'markdown' ? '#18181b' : '#ffffff',
-            color: preset === 'markdown' ? '#ffffff' : '#18181b',
-            cursor: 'pointer',
-            fontSize: 13,
-            fontWeight: 500,
-          }}
-        >
-          Markdown demo
-        </button>
-        <button
-          type="button"
-          onClick={() => loadPreset('html')}
-          style={{
-            padding: '6px 12px',
-            borderRadius: 6,
-            border: '1px solid #d4d4d8',
-            background: preset === 'html' ? '#18181b' : '#ffffff',
-            color: preset === 'html' ? '#ffffff' : '#18181b',
-            cursor: 'pointer',
-            fontSize: 13,
-            fontWeight: 500,
-          }}
-        >
-          HTML demo
-        </button>
+        {([
+          ['mixed', 'Mixed (MD + HTML)'],
+          ['markdown', 'Markdown demo'],
+          ['html', 'HTML demo'],
+        ] as const).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => loadPreset(id)}
+            style={{
+              padding: '6px 12px',
+              borderRadius: 6,
+              border: '1px solid #d4d4d8',
+              background: preset === id ? '#18181b' : '#ffffff',
+              color: preset === id ? '#ffffff' : '#18181b',
+              cursor: 'pointer',
+              fontSize: 13,
+              fontWeight: 500,
+            }}
+          >
+            {label}
+          </button>
+        ))}
         <button
           type="button"
           onClick={() => setPreset('custom')}
@@ -103,17 +92,9 @@ export default function App() {
       {preset === 'custom' && (
         <div style={{ marginBottom: 16, padding: 12, borderRadius: 8, border: '1px solid #e4e4e7', background: '#fafafa' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <label style={{ fontSize: 13, fontWeight: 500 }}>
-              Input format:{' '}
-              <select
-                value={customFormat}
-                onChange={(e) => setCustomFormat(e.target.value as ContentFormat)}
-                style={{ padding: '4px 8px', borderRadius: 4, border: '1px solid #d4d4d8' }}
-              >
-                <option value="html">HTML</option>
-                <option value="markdown">Markdown</option>
-              </select>
-            </label>
+            <span style={{ fontSize: 13, fontWeight: 500, color: '#52525b' }}>
+              Enter Markdown, HTML, or mixed content:
+            </span>
             <button
               type="button"
               onClick={loadCustom}

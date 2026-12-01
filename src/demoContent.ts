@@ -30,3 +30,21 @@ export const demoHtml = `<h1>HTML Content Accommodation</h1>
   <li>Inspect the live <b>Rendered HTML</b> preview below</li>
   <li>Switch tabs to compare <b>HTML</b>, <b>Markdown</b>, and <b>Plain Text</b></li>
 </ol>`;
+
+export const demoMixed = `###header <h1>another header</h1>
+
+This paragraph mixes **Markdown bold**, *Markdown italic*, and <u>HTML underline</u> with <a href="https://lexical.dev">an HTML link</a>.
+
+<blockquote>HTML blockquote containing **Markdown bold** and \`inline code\`</blockquote>
+
+- Markdown list item with <b>HTML bold</b>
+- Another item with ~~strikethrough~~
+
+<p>HTML paragraph followed by a Markdown horizontal rule:</p>
+
+---
+
+\`\`\`html
+<h1>Code blocks stay literal</h1>
+\`\`\`
+`;

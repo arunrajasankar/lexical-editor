@@ -145,6 +145,12 @@
   border-radius: 4px;
 }
 
+.ce-content hr {
+  border: none;
+  border-top: 1px solid #d4d4d8;
+  margin: 1em 0;
+}
+
 .ce-placeholder {
   position: absolute;
   top: 16px;
